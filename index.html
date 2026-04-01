@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leisure Centre Operating Leverage: Cost Structure Comparison</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    :root {
+      --color-background-primary: #ffffff;
+      --color-background-secondary: #f5f5f5;
+      --color-text-primary: #1a1a1a;
+      --color-text-secondary: #666666;
+      --color-border-tertiary: rgba(0, 0, 0, 0.1);
+      --border-radius-md: 8px;
+      --border-radius-lg: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+    
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --color-background-primary: #1a1a1a;
+        --color-background-secondary: #2d2d2d;
+        --color-text-primary: #e0e0e0;
+        --color-text-secondary: #999999;
+        --color-border-tertiary: rgba(255, 255, 255, 0.1);
+      }
+    }
+    
+    body {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      background: var(--color-background-secondary);
+      color: var(--color-text-primary);
+    }
+    
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+    
+    h1 {
+      font-size: 28px;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      color: var(--color-text-primary);
+    }
+    
+    .subtitle {
+      font-size: 16px;
+      color: var(--color-text-secondary);
+      margin-bottom: 2rem;
+      line-height: 1.5;
+    }
+    
+    .controls {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      align-items: center;
+      background: var(--color-background-primary);
+      padding: 1.5rem;
+      border-radius: var(--border-radius-lg);
+      border: 1px solid var(--color-border-tertiary);
+    }
+    
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .control-group label {
+      font-size: 13px;
+      color: var(--color-text-secondary);
+      white-space: nowrap;
+    }
+    
+    .control-group input {
+      width: 100px;
+      padding: 6px 8px;
+      border: 1px solid var(--color-border-tertiary);
+      border-radius: var(--border-radius-md);
+      background: var(--color-background-primary);
+      color: var(--color-text-primary);
+    }
+    
+    .control-group span {
+      font-size: 13px;
+      min-width: 32px;
+      font-weight: 500;
+    }
+    
+    .scenarios {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    
+    @media (max-width: 1200px) {
+      .scenarios {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .scenarios {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    .scenario-card {
+      background: var(--color-background-primary);
+      border: 1px solid var(--color-border-tertiary);
+      border-radius: var(--border-radius-lg);
+      padding: 1.25rem;
+    }
+    
+    .scenario-title {
+      font-size: 15px;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      color: var(--color-text-primary);
+    }
+    
+    .scenario-subtitle {
+      font-size: 12px;
+      color: var(--color-text-secondary);
+      margin-bottom: 1rem;
+      line-height: 1.4;
+    }
+    
+    .cost-breakdown {
+      margin-bottom: 1rem;
+    }
+    
+    .cost-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 12px;
+    }
+    
+    .cost-row.header {
+      font-weight: 500;
+      border-bottom: 1px solid var(--color-border-tertiary);
+      margin-bottom: 6px;
+      padding-bottom: 6px;
+    }
+    
+    .cost-row.total {
+      font-weight: 500;
+      border-top: 1px solid var(--color-border-tertiary);
+      margin-top: 6px;
+      padding-top: 6px;
+    }
+    
+    .cost-row.fixed {
+      color: #3266ad;
+    }
+    
+    .cost-row.variable {
+      color: var(--color-text-secondary);
+    }
+    
+    .cost-label {
+      flex: 1;
+    }
+    
+    .cost-value {
+      text-align: right;
+      min-width: 70px;
+    }
+    
+    .metric-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 1rem;
+    }
+    
+    .metric-card {
+      background: var(--color-background-secondary);
+      padding: 10px;
+      border-radius: var(--border-radius-md);
+    }
+    
+    .metric-label {
+      font-size: 11px;
+      color: var(--color-text-secondary);
+      margin-bottom: 3px;
+    }
+    
+    .metric-value {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--color-text-primary);
+    }
+    
+    .charts-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+    
+    @media (max-width: 900px) {
+      .charts-section {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    .chart-container {
+      background: var(--color-background-primary);
+      border: 1px solid var(--color-border-tertiary);
+      border-radius: var(--border-radius-lg);
+      padding: 1.5rem;
+      position: relative;
+      width: 100%;
+      height: 350px;
+    }
+    
+    .chart-title {
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 1rem;
+      color: var(--color-text-primary);
+    }
+    
+    .chart-inner {
+      position: relative;
+      width: 100%;
+      height: 280px;
+    }
+    
+    .table-container {
+      background: var(--color-background-primary);
+      border: 1px solid var(--color-border-tertiary);
+      border-radius: var(--border-radius-lg);
+      padding: 1.5rem;
+      overflow-x: auto;
+      margin-bottom: 2rem;
+    }
+    
+    .table-title {
+      font-size: 15px;
+      font-weight: 500;
+      margin-bottom: 1rem;
+      color: var(--color-text-primary);
+    }
+    
+    table {
+      width: 100%;
+      font-size: 13px;
+      border-collapse: collapse;
+    }
+    
+    th {
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid var(--color-border-tertiary);
+      font-weight: 500;
+      color: var(--color-text-primary);
+    }
+    
+    td {
+      padding: 10px;
+      border-bottom: 1px solid var(--color-border-tertiary);
+      color: var(--color-text-secondary);
+    }
+    
+    td.label {
+      color: var(--color-text-primary);
+    }
+    
+    td.value {
+      text-align: right;
+      font-weight: 500;
+    }
+    
+    .insight {
+      background: var(--color-background-primary);
+      border: 1px solid var(--color-border-tertiary);
+      border-radius: var(--border-radius-lg);
+      padding: 1.5rem;
+    }
+    
+    .insight-title {
+      font-size: 15px;
+      font-weight: 500;
+      margin-bottom: 1rem;
+      color: var(--color-text-primary);
+    }
+    
+    .insight-text {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--color-text-secondary);
+    }
+    
+    .insight-text strong {
+      color: var(--color-text-primary);
+    }
+    
+    .insight-text p {
+      margin-bottom: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Leisure Centre Operating Leverage</h1>
+    <p class="subtitle">How different cost structures affect the same service. See how capital investment, maintenance, and outsourcing create vastly different cost behaviours across demand levels.</p>
+    
+    <div class="controls">
+      <div class="control-group">
+        <label for="usage">Visitor occupancy:</label>
+        <input type="range" id="usage" min="30" max="170" value="100" step="5" />
+        <span id="usageLabel">100%</span>
+      </div>
+    </div>
+    
+    <div class="scenarios">
+      <!-- Scenario 1: Heavy capital investment -->
+      <div class="scenario-card">
+        <div class="scenario-title">Scenario 1: New Build</div>
+        <div class="scenario-subtitle">Recently built with modern facilities. Heavy capital, low staffing ratio</div>
+        
+        <div class="cost-breakdown">
+          <div class="cost-row header">
+            <span class="cost-label">Cost item</span>
+            <span class="cost-value">Amount</span>
+          </div>
+          <div class="cost-row fixed">
+            <span class="cost-label">Capital depreciation</span>
+            <span class="cost-value" id="s1-capital">£200,000</span>
+          </div>
+          <div class="cost-row fixed">
+            <span class="cost-label">Building insurance</span>
+            <span class="cost-value">£45,000</span>
+          </div>
+          <div class="cost-row fixed">
+            <span class="cost-label">Core staff (full-time)</span>
+            <span class="cost-value">£120,000</span>
+          </div>
+          <div class="cost-row variable">
+            <span class="cost-label">Casual staff (usage-based)</span>
+            <span class="cost-value" id="s1-casual">£8,000</span>
+          </div>
+          <div class="cost-row variable">
+            <span class="cost-label">Utilities & supplies</span>
+            <span class="cost-value" id="s1-utilities">£32,000</span>
+          </div>
+          <div class="cost-row total">
+            <span>Total cost</span>
+            <span class="cost-value" id="s1-total">£405,000</span>
+          </div>
+        </div>
+        
+        <div class="metric-cards">
+          <div class="metric-card">
+            <div class="metric-label">Fixed %</div>
+            <div class="metric-value" id="s1-fixed-pct">80%</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Cost per visit</div>
+            <div class="metric-value" id="s1-per-visit">£4.05</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Scenario 2: Existing facility, moderate investment -->
+      <div class="scenario-card">
+        <div class="scenario-title">Scenario 2: Refurbished</div>
+        <div class="scenario-subtitle">Older building, incremental upgrades. Balanced cost structure</div>
+        
+        <div class="cost-breakdown">
+          <div class="cost-row header">
+            <span class="cost-label">Cost item</span>
+            <span class="cost-value">Amount</span>
+          </div>
+          <div class="cost-row fixed">
+            <span class="cost-label">Maintenance/repairs</span>
+            <span class="cost-value">£90,000</span>
+          </div>
+          <div class="cost-row fixed">
+            <span class="cost-label">Building insurance</span>
+            <span class="cost-value">£35,000</span>
+          </div>
+          <div class="cost-row fixed">
+            <span class="cost-label">Core staff (full-time)</span>
+            <span class="cost-value">£110,000</span>
+          </div>
+          <div class="cost-row variable">
+            <span class="cost-label">Casual staff (usage-based)</span>
+            <span class="cost-value" id="s2-casual">£48,000</span>
+          </div>
+          <div class="cost-row variable">
+            <span class="cost-label">Utilities & supplies</span>
+            <span class="cost-value" id="s2-utilities">£32,000</span>
+          </div>
+          <div class="cost-row total">
+            <span>Total cost</span>
+            <span class="cost-value" id="s2-total">£315,000</span>
+          </div>
+        </div>
+        
+        <div class="metric-cards">
+          <div class="metric-card">
+            <div class="metric-label">Fixed %</div>
+            <div class="metric-value" id="s2-fixed-pct">58%</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Cost per visit</div>
+            <div class="metric-value" id="s2-per-visit">£3.15</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Scenario 3: Contracted-out service -->
+      <div class="scenario-card">
+        <div class="scenario-title">Scenario 3: Outsourced</div>
+        <div class="scenario-subtitle">Council contracts with private operator. Low fixed, high variable</div>
+        
+        <div class="cost-breakdown">
+          <div class="cost-row header">
+            <span class="cost-label">Cost item</span>
+            <span class="cost-value">Amount</span>
+          </div>
+          <div class="cost-row fixed">
+            <span class="cost-label">Council monitoring/admin</span>
+            <span class="cost-value">£40,000</span>
+          </div>
+          <div class="cost-row fixed">
+            <span class="cost-label">Contract base fee</span>
+            <span class="cost-value">£30,000</span>
+          </div>
+          <div class="cost-row variable">
+            <span class="cost-label">Operator cost (per visit)</span>
+            <span class="cost-value" id="s3-operator">£200,000</span>
+          </div>
+          <div class="cost-row variable">
+            <span class="cost-label">Utilities & supplies</span>
+            <span class="cost-value" id="s3-utilities">£50,000</span>
+          </div>
+          <div class="cost-row total">
+            <span>Total cost</span>
+            <span class="cost-value" id="s3-total">£320,000</span>
+          </div>
+        </div>
+        
+        <div class="metric-cards">
+          <div class="metric-card">
+            <div class="metric-label">Fixed %</div>
+            <div class="metric-value" id="s3-fixed-pct">22%</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Cost per visit</div>
+            <div class="metric-value" id="s3-per-visit">£3.20</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="charts-section">
+      <div class="chart-container">
+        <div class="chart-title">Total cost breakdown by scenario</div>
+        <div class="chart-inner">
+          <canvas id="costChart"></canvas>
+        </div>
+      </div>
+      
+      <div class="chart-container">
+        <div class="chart-title">Cost per visit across scenarios</div>
+        <div class="chart-inner">
+          <canvas id="unitChart"></canvas>
+        </div>
+      </div>
+    </div>
+    
+    <div class="table-container">
+      <div class="table-title">Cost sensitivity analysis across usage levels</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Usage level</th>
+            <th>S1: New Build</th>
+            <th>S2: Refurbished</th>
+            <th>S3: Outsourced</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="label">30% occupancy</td>
+            <td class="value" id="t-s1-30">£13.50</td>
+            <td class="value" id="t-s2-30">£10.50</td>
+            <td class="value" id="t-s3-30">£10.67</td>
+          </tr>
+          <tr>
+            <td class="label">50% occupancy</td>
+            <td class="value" id="t-s1-50">£8.10</td>
+            <td class="value" id="t-s2-50">£6.30</td>
+            <td class="value" id="t-s3-50">£6.40</td>
+          </tr>
+          <tr>
+            <td class="label">100% occupancy</td>
+            <td class="value" id="t-s1-100">£4.05</td>
+            <td class="value" id="t-s2-100">£3.15</td>
+            <td class="value" id="t-s3-100">£3.20</td>
+          </tr>
+          <tr>
+            <td class="label">150% occupancy</td>
+            <td class="value" id="t-s1-150">£2.70</td>
+            <td class="value" id="t-s2-150">£2.10</td>
+            <td class="value" id="t-s3-150">£2.13</td>
+          </tr>
+          <tr>
+            <td class="label">170% occupancy</td>
+            <td class="value" id="t-s1-170">£2.38</td>
+            <td class="value" id="t-s2-170">£1.85</td>
+            <td class="value" id="t-s3-170">£1.88</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    
+    <div class="insight">
+      <div class="insight-title">Key insights: How cost structure shapes resilience</div>
+      <div class="insight-text">
+        <p>
+          <strong>Scenario 1 (New Build):</strong> Has the steepest cost decline curve due to high fixed capital depreciation (£200k). This creates powerful operating leverage—doubling occupancy more than halves the cost per visit. But it's also the riskiest; at 50% occupancy, cost per visit spikes to £8.10. This structure works only with confident demand forecasts and requires upfront council investment.
+        </p>
+        <p>
+          <strong>Scenario 2 (Refurbished):</strong> More flexible middle ground. Fixed costs are lower (£235k), allowing cost per visit to stay more reasonable across usage ranges (£6.30 at 50%, £3.15 at 100%). Maintenance spending provides flexibility—the council can defer non-critical repairs in tough years.
+        </p>
+        <p>
+          <strong>Scenario 3 (Outsourced):</strong> Lowest fixed cost base (£70k). Cost per visit stays almost flat across occupancy levels (£6.40 to £3.20). The private operator absorbs volume risk, but the council pays a usage fee proportional to demand. Best for budget predictability; worst if demand surges and you're locked into expensive per-visit contracts.
+        </p>
+        <p style="margin-top: 1rem;">
+          <strong>Strategic choice:</strong> Build new if you trust demand and want economies of scale. Refurbish if demand is uncertain. Outsource if you want to avoid capital risk but accept higher marginal costs.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const usageInput = document.getElementById('usage');
+    const usageLabel = document.getElementById('usageLabel');
+    
+    // Define base costs at 100% occupancy (100,000 visits)
+    const scenarios = {
+      s1: {
+        name: 'New Build',
+        fixed: 365000, // 200k depreciation + 45k insurance + 120k staff
+        variable: 40000, // 8k casual + 32k utilities
+        visits: 100000
+      },
+      s2: {
+        name: 'Refurbished',
+        fixed: 235000, // 90k maintenance + 35k insurance + 110k staff
+        variable: 80000, // 48k casual + 32k utilities
+        visits: 100000
+      },
+      s3: {
+        name: 'Outsourced',
+        fixed: 70000, // 40k council + 30k base fee
+        variable: 250000, // 200k operator + 50k utilities
+        visits: 100000
+      }
+    };
+    
+    let costChart = null;
+    let unitChart = null;
+    
+    function updateMetrics(usagePercent) {
+      const usageMultiplier = usagePercent / 100;
+      
+      // Calculate for each scenario
+      const results = {};
+      
+      Object.keys(scenarios).forEach(key => {
+        const s = scenarios[key];
+        const varCost = Math.round(s.variable * usageMultiplier);
+        const totalCost = s.fixed + varCost;
+        const visitsActual = Math.round(s.visits * usageMultiplier);
+        const costPerVisit = (totalCost / visitsActual).toFixed(2);
+        const fixedPct = Math.round((s.fixed / totalCost) * 100);
+        
+        results[key] = {
+          variable: varCost,
+          total: totalCost,
+          visits: visitsActual,
+          costPerVisit: parseFloat(costPerVisit),
+          fixedPct: fixedPct
+        };
+      });
+      
+      // Update S1
+      document.getElementById('s1-casual').textContent = '£' + Math.round(8000 * usageMultiplier).toLocaleString();
+      document.getElementById('s1-utilities').textContent = '£' + Math.round(32000 * usageMultiplier).toLocaleString();
+      document.getElementById('s1-total').textContent = '£' + results.s1.total.toLocaleString();
+      document.getElementById('s1-fixed-pct').textContent = results.s1.fixedPct + '%';
+      document.getElementById('s1-per-visit').textContent = '£' + results.s1.costPerVisit.toFixed(2);
+      
+      // Update S2
+      document.getElementById('s2-casual').textContent = '£' + Math.round(48000 * usageMultiplier).toLocaleString();
+      document.getElementById('s2-utilities').textContent = '£' + Math.round(32000 * usageMultiplier).toLocaleString();
+      document.getElementById('s2-total').textContent = '£' + results.s2.total.toLocaleString();
+      document.getElementById('s2-fixed-pct').textContent = results.s2.fixedPct + '%';
+      document.getElementById('s2-per-visit').textContent = '£' + results.s2.costPerVisit.toFixed(2);
+      
+      // Update S3
+      document.getElementById('s3-operator').textContent = '£' + Math.round(200000 * usageMultiplier).toLocaleString();
+      document.getElementById('s3-utilities').textContent = '£' + Math.round(50000 * usageMultiplier).toLocaleString();
+      document.getElementById('s3-total').textContent = '£' + results.s3.total.toLocaleString();
+      document.getElementById('s3-fixed-pct').textContent = results.s3.fixedPct + '%';
+      document.getElementById('s3-per-visit').textContent = '£' + results.s3.costPerVisit.toFixed(2);
+      
+      // Update label
+      usageLabel.textContent = usagePercent + '%';
+      
+      // Update table
+      updateTable(usagePercent);
+      
+      // Redraw charts
+      updateCharts(usagePercent, results);
+    }
+    
+    function updateTable(usagePercent) {
+      const occupancies = [30, 50, 100, 150, 170];
+      
+      occupancies.forEach(occ => {
+        const mult = occ / 100;
+        const s1Cost = ((scenarios.s1.fixed + scenarios.s1.variable * mult) / (scenarios.s1.visits * mult)).toFixed(2);
+        const s2Cost = ((scenarios.s2.fixed + scenarios.s2.variable * mult) / (scenarios.s2.visits * mult)).toFixed(2);
+        const s3Cost = ((scenarios.s3.fixed + scenarios.s3.variable * mult) / (scenarios.s3.visits * mult)).toFixed(2);
+        
+        document.getElementById(`t-s1-${occ}`).textContent = '£' + s1Cost;
+        document.getElementById(`t-s2-${occ}`).textContent = '£' + s2Cost;
+        document.getElementById(`t-s3-${occ}`).textContent = '£' + s3Cost;
+      });
+    }
+    
+    function updateCharts(usagePercent, results) {
+      const mult = usagePercent / 100;
+      
+      const costData = {
+        s1Total: scenarios.s1.fixed + scenarios.s1.variable * mult,
+        s1Fixed: scenarios.s1.fixed,
+        s2Total: scenarios.s2.fixed + scenarios.s2.variable * mult,
+        s2Fixed: scenarios.s2.fixed,
+        s3Total: scenarios.s3.fixed + scenarios.s3.variable * mult,
+        s3Fixed: scenarios.s3.fixed
+      };
+      
+      if (costChart) {
+        costChart.data.datasets[0].data = [Math.round(costData.s1Fixed), Math.round(costData.s2Fixed), Math.round(costData.s3Fixed)];
+        costChart.data.datasets[1].data = [
+          Math.round(costData.s1Total - costData.s1Fixed),
+          Math.round(costData.s2Total - costData.s2Fixed),
+          Math.round(costData.s3Total - costData.s3Fixed)
+        ];
+        costChart.update();
+      } else {
+        const ctx1 = document.getElementById('costChart').getContext('2d');
+        costChart = new Chart(ctx1, {
+          type: 'bar',
+          data: {
+            labels: ['New Build', 'Refurbished', 'Outsourced'],
+            datasets: [
+              {
+                label: 'Fixed costs',
+                data: [Math.round(costData.s1Fixed), Math.round(costData.s2Fixed), Math.round(costData.s3Fixed)],
+                backgroundColor: '#3266ad',
+                borderRadius: 4
+              },
+              {
+                label: 'Variable costs',
+                data: [
+                  Math.round(costData.s1Total - costData.s1Fixed),
+                  Math.round(costData.s2Total - costData.s2Fixed),
+                  Math.round(costData.s3Total - costData.s3Fixed)
+                ],
+                backgroundColor: '#73726c',
+                borderRadius: 4
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => '£' + ctx.parsed.y.toLocaleString()
+                }
+              }
+            },
+            scales: {
+              y: { stacked: true, ticks: { callback: (v) => '£' + v.toLocaleString() } }
+            }
+          }
+        });
+      }
+      
+      if (unitChart) {
+        unitChart.data.datasets[0].data = [results.s1.costPerVisit, results.s2.costPerVisit, results.s3.costPerVisit];
+        unitChart.update();
+      } else {
+        const ctx2 = document.getElementById('unitChart').getContext('2d');
+        unitChart = new Chart(ctx2, {
+          type: 'line',
+          data: {
+            labels: ['New Build', 'Refurbished', 'Outsourced'],
+            datasets: [{
+              label: 'Cost per visit',
+              data: [results.s1.costPerVisit, results.s2.costPerVisit, results.s3.costPerVisit],
+              borderColor: '#3266ad',
+              backgroundColor: 'rgba(50, 102, 173, 0.05)',
+              borderWidth: 2,
+              fill: true,
+              pointRadius: 5,
+              pointBackgroundColor: '#3266ad',
+              tension: 0.4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => '£' + ctx.parsed.y.toFixed(2)
+                }
+              }
+            },
+            scales: {
+              y: { 
+                beginAtZero: true,
+                ticks: { callback: (v) => '£' + v.toFixed(2) }
+              }
+            }
+          }
+        });
+      }
+    }
+    
+    usageInput.addEventListener('input', (e) => {
+      updateMetrics(parseInt(e.target.value));
+    });
+    
+    // Initial load
+    updateMetrics(100);
+  </script>
+</body>
+</html>
